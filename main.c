@@ -4,119 +4,177 @@
 
 #define MAX 100
 
-// Define the Stack structure
+// Stack structure
 typedef struct {
     float items[MAX];
     int top;
 } Stack;
 
-// Initialize the stack by setting top to -1
+// Initialize stack
 void initialize(Stack *s) {
     s->top = -1;
 }
 
-// Check if the stack is full
+// Check if stack is full
 int isFull(Stack *s) {
     return s->top == MAX - 1;
 }
 
-// Check if the stack is empty
+// Check if stack is empty
 int isEmpty(Stack *s) {
     return s->top == -1;
 }
 
-// Push a value onto the stack
+// Push value into stack
 void push(Stack *s, float value) {
     if (isFull(s)) {
         printf("Error: Stack Overflow!\n");
         return;
     }
+
     s->items[++(s->top)] = value;
 }
 
-// Pop a value from the stack and return it
+// Pop value from stack
 float pop(Stack *s) {
     if (isEmpty(s)) {
-        printf("Error: Stack Underflow! (Missing operands)\n");
+        printf("Error: Stack Underflow!\n");
         return 0;
     }
+
     return s->items[(s->top)--];
 }
 
+// Perform arithmetic operations
+void performOperation(Stack *s, char op) {
+
+    // Need at least 2 operands
+    if (s->top < 1) {
+        printf("Error: Not enough operands for '%c'\n", op);
+        return;
+    }
+
+    float op2 = pop(s);
+    float op1 = pop(s);
+
+    switch(op) {
+
+        case '+':
+            push(s, op1 + op2);
+            break;
+
+        case '-':
+            push(s, op1 - op2);
+            break;
+
+        case '*':
+            push(s, op1 * op2);
+            break;
+
+        case '/':
+            if (op2 == 0) {
+                printf("Error: Division by zero!\n");
+
+                // Push operands back to avoid losing data
+                push(s, op1);
+                push(s, op2);
+            }
+            else {
+                push(s, op1 / op2);
+            }
+            break;
+
+        default:
+            printf("Invalid operator!\n");
+    }
+}
+
 int main() {
+
     Stack s;
     initialize(&s);
 
     char expression[256];
     char *token;
 
-    printf("--- Reverse Polish Calculator ---\n\n");
-    printf("Instructions:\n");
-    printf(" '?' followed by a number reads and pushes the value.\n\n");
-    printf(" '+', '-', '*', '/' perform arithmetic operations.\n\n");
-    printf(" '=' displays the top value of the stack.\n\n");
-    printf("Example: ? 10 ? 5 + ? 2 * = \n\n");
+    printf("=====================================\n");
+    printf("     Reverse Polish Calculator\n");
+    printf("=====================================\n\n");
 
-    printf("Enter instructions: ");
-    // Read the entire line of input from the user
+    printf("Instructions:\n");
+    printf(" ? number   -> Push number into stack\n");
+    printf(" + - * /    -> Perform operations\n");
+    printf(" =          -> Display top of stack\n\n");
+
+    printf("Example:\n");
+    printf(" ? 10 ? 5 + ? 2 * =\n");
+    printf("Result: 30.00\n\n");
+
+    printf("Enter instructions:\n");
+
+    // Read input line
     fgets(expression, sizeof(expression), stdin);
 
-    // Split the input string into tokens based on spaces and newlines
+    // Split input into tokens
     token = strtok(expression, " \n");
 
     while (token != NULL) {
 
-        // If '?' is found, read the next token as the numerical value
+        // Read number after '?'
         if (strcmp(token, "?") == 0) {
-            token = strtok(NULL, " \n"); // Move to the actual number
+
+            token = strtok(NULL, " \n");
+
             if (token != NULL) {
-                push(&s, atof(token)); // Convert string to float and push
-            } else {
-                printf("Error: Expected a value after '?'\n");
+                push(&s, atof(token));
+            }
+            else {
+                printf("Error: Expected a number after '?'\n");
             }
         }
-        // Addition logic
+
+        // Addition
         else if (strcmp(token, "+") == 0) {
-            float op2 = pop(&s);
-            float op1 = pop(&s);
-            push(&s, op1 + op2);
+            performOperation(&s, '+');
         }
-        // Subtraction logic
+
+        // Subtraction
         else if (strcmp(token, "-") == 0) {
-            float op2 = pop(&s);
-            float op1 = pop(&s);
-            push(&s, op1 - op2);
+            performOperation(&s, '-');
         }
-        // Multiplication logic
+
+        // Multiplication
         else if (strcmp(token, "*") == 0) {
-            float op2 = pop(&s);
-            float op1 = pop(&s);
-            push(&s, op1 * op2);
+            performOperation(&s, '*');
         }
-        // Division logic with zero-check
+
+        // Division
         else if (strcmp(token, "/") == 0) {
-            float op2 = pop(&s);
-            float op1 = pop(&s);
-            if (op2 != 0) {
-                push(&s, op1 / op2);
-            } else {
-                printf("Error: Division by zero!\n");
-                push(&s, 0); // Push 0 as a placeholder to avoid empty stack errors
-            }
+            performOperation(&s, '/');
         }
-        // Print the top of the stack (without popping it)
+
+        // Print top value
         else if (strcmp(token, "=") == 0) {
+
             if (!isEmpty(&s)) {
-                printf("Top of Stack: %.2f\n", s.items[s.top]);
-            } else {
+                printf("\nTop of Stack: %.2f\n", s.items[s.top]);
+            }
+            else {
                 printf("Stack is empty!\n");
             }
         }
 
-        // Move to the next token in the input string
+        // Invalid instruction
+        else {
+            printf("Invalid instruction: %s\n", token);
+        }
+
+        // Move to next token
         token = strtok(NULL, " \n");
     }
 
-    printf("\nCalculation finished.\n");
+    printf("\n");
+    printf("Calculation Finished\n");
+
     return 0;
 }
