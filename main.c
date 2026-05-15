@@ -1,6 +1,4 @@
 #include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 
 #define MAX 100
 
@@ -27,6 +25,7 @@ int isEmpty(Stack *s) {
 
 // Push value into stack
 void push(Stack *s, float value) {
+
     if (isFull(s)) {
         printf("Error: Stack Overflow!\n");
         return;
@@ -37,6 +36,7 @@ void push(Stack *s, float value) {
 
 // Pop value from stack
 float pop(Stack *s) {
+
     if (isEmpty(s)) {
         printf("Error: Stack Underflow!\n");
         return 0;
@@ -50,42 +50,39 @@ void performOperation(Stack *s, char op) {
 
     // Need at least 2 operands
     if (s->top < 1) {
-        printf("Error: Not enough operands for '%c'\n", op);
+        printf("Error: Not enough operands!\n");
         return;
     }
 
-    float op2 = pop(s);
-    float op1 = pop(s);
+    float num2 = pop(s);
+    float num1 = pop(s);
 
     switch(op) {
 
         case '+':
-            push(s, op1 + op2);
+            push(s, num1 + num2);
             break;
 
         case '-':
-            push(s, op1 - op2);
+            push(s, num1 - num2);
             break;
 
         case '*':
-            push(s, op1 * op2);
+            push(s, num1 * num2);
             break;
 
         case '/':
-            if (op2 == 0) {
+            if (num2 == 0) {
                 printf("Error: Division by zero!\n");
 
-                // Push operands back to avoid losing data
-                push(s, op1);
-                push(s, op2);
+                // Push values back
+                push(s, num1);
+                push(s, num2);
             }
             else {
-                push(s, op1 / op2);
+                push(s, num1 / num2);
             }
             break;
-
-        default:
-            printf("Invalid operator!\n");
     }
 }
 
@@ -94,8 +91,8 @@ int main() {
     Stack s;
     initialize(&s);
 
-    char expression[256];
-    char *token;
+    char instruction;
+    float number;
 
     printf("=====================================\n");
     printf("     Reverse Polish Calculator\n");
@@ -104,60 +101,52 @@ int main() {
     printf("Instructions:\n");
     printf(" ? number   -> Push number into stack\n");
     printf(" + - * /    -> Perform operations\n");
-    printf(" =          -> Display top of stack\n\n");
+    printf(" =          -> Display top value\n");
+    printf(" x          -> Exit program\n\n");
 
-    printf("Example:\n");
-    printf(" ? 10 ? 5 + ? 2 * =\n");
-    printf("Result: 30.00\n\n");
+    printf("Example:");
+    printf(" ? 10 ? 5 + ? 2 * =\n\n");
 
-    printf("Enter instructions:\n");
+    printf("Enter Operations : \n");
 
-    // Read input line
-    fgets(expression, sizeof(expression), stdin);
+    while (1) {
 
-    // Split input into tokens
-    token = strtok(expression, " \n");
+        scanf(" %c", &instruction);
 
-    while (token != NULL) {
-
-        // Read number after '?'
-        if (strcmp(token, "?") == 0) {
-
-            token = strtok(NULL, " \n");
-
-            if (token != NULL) {
-                push(&s, atof(token));
-            }
-            else {
-                printf("Error: Expected a number after '?'\n");
-            }
+        // Exit
+        if (instruction == 'x') {
+            break;
         }
 
-        // Addition
-        else if (strcmp(token, "+") == 0) {
+        // Read number
+        else if (instruction == '?') {
+
+            scanf("%f", &number);
+            push(&s, number);
+        }
+
+        // Operations
+        else if (instruction == '+') {
             performOperation(&s, '+');
         }
 
-        // Subtraction
-        else if (strcmp(token, "-") == 0) {
+        else if (instruction == '-') {
             performOperation(&s, '-');
         }
 
-        // Multiplication
-        else if (strcmp(token, "*") == 0) {
+        else if (instruction == '*') {
             performOperation(&s, '*');
         }
 
-        // Division
-        else if (strcmp(token, "/") == 0) {
+        else if (instruction == '/') {
             performOperation(&s, '/');
         }
 
-        // Print top value
-        else if (strcmp(token, "=") == 0) {
+        // Display top value
+        else if (instruction == '=') {
 
             if (!isEmpty(&s)) {
-                printf("\nTop of Stack: %.2f\n", s.items[s.top]);
+                printf("Top of Stack: %.2f\n", s.items[s.top]);
             }
             else {
                 printf("Stack is empty!\n");
@@ -166,15 +155,13 @@ int main() {
 
         // Invalid instruction
         else {
-            printf("Invalid instruction: %s\n", token);
+            printf("Invalid instruction!\n");
         }
-
-        // Move to next token
-        token = strtok(NULL, " \n");
     }
 
-    printf("\n");
-    printf("Calculation Finished\n");
+    printf("\n=====================================\n");
+    printf("     Calculation Finished\n");
+    printf("=====================================\n");
 
     return 0;
 }
