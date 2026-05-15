@@ -100,14 +100,17 @@ int main() {
 
     printf("Instructions:\n");
     printf(" ? number   -> Push number into stack\n");
-    printf(" + - * /    -> Perform operations\n");
+    printf(" +          -> Addition \n");
+    printf(" -          -> Substraction \n");
+    printf(" *          -> Multiplication \n");
+    printf(" /          -> Division \n");
     printf(" =          -> Display top value\n");
     printf(" x          -> Exit program\n\n");
 
     printf("Example:");
     printf(" ? 10 ? 5 + ? 2 * =\n\n");
 
-    printf("Enter Operations : \n");
+    printf("Enter Values or Operations : \n");
 
     while (1) {
 
